@@ -31,7 +31,8 @@ function parseArgs(argv) {
     skipReadme: false,
     help: false,
     extract: null,
-    render: false
+    render: false,
+    force: false
   };
   const valueFlags = new Set([
     'input',
@@ -42,8 +43,6 @@ function parseArgs(argv) {
     'resolution',
     'codec',
     'out',
-    'force'
-    
   ]);
 
   for (let i = 0; i < argv.length; i++) {
@@ -61,7 +60,9 @@ function parseArgs(argv) {
       options.skipReadme = true;
     } else if (name === 'render') {
       options.render = true;
-    } else if (valueFlags.has(name)) {
+    }else if (name === 'force') {
+      options.force = true;
+    }else if (valueFlags.has(name)) {
       const value = argv[i + 1];
       if (!value || value.startsWith('--')) {
         throw new Error(`Для --${name} требуется значение`);

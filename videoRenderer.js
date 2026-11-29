@@ -21,7 +21,8 @@ function renderSceneToVideo(
   resolution = RESOLUTIONS['1'],
   videos = [],
   readlineSync,
-  outputName = null
+  outputName = null,
+  force = false
 ) {
   if (!Number.isFinite(durationSec) || durationSec <= 0) {
     console.error('Ошибка: длительность должна быть положительным числом.');
@@ -60,7 +61,9 @@ function renderSceneToVideo(
   const engineBinaryPath = path.join(__dirname, 'bin', 'linux-wallpaperengine');
   const randomSuffix = Math.floor(Math.random() * 100000);
   const outputVideo = outputName || `output_scene_${randomSuffix}.mp4`;
-
+  if (fs.existsSync(outputVideo) && !force) {
+    throw new Error(`Файл ${outputVideo} уже существует. Укажите другое имя через --out или добавьте --force.`);
+  }
   console.log(`\nЗапускаю фоновый рендер для: ${wallpaperDir}`);
 
   let blendMode = 'lighten';

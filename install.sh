@@ -10,7 +10,7 @@ YELLOW=$(tput setaf 3 2>/dev/null || echo "")
 RESET=$(tput sgr0 2>/dev/null || echo "")
 # Переменные для установки движка
 ENGINE_REPO="${ENGINE_REPO:-https://github.com/Almamu/linux-wallpaperengine.git}"
-ENGINE_REF="${ENGINE_REF:-a0ddce5}"
+ENGINE_REF="${ENGINE_REF:-a0ddce586e9ff12e9d31ca6b103f6036cc1b68fe}"
 # Очищаем экран для красоты (по желанию, можно убрать)
 clear
 

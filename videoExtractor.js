@@ -28,10 +28,17 @@ async function extractReadyVideo(assets, pkgPath, readlineSync, options) {
       throw new Error(`В архиве нет видео с номером ${options.extract}`);
     }
     const outputName = options.out || path.basename(selectedVideo.name);
-    await pipeline(
-      fs.createReadStream(pkgPath, { start: selectedVideo.start, end: selectedVideo.end }),
-      fs.createWriteStream(outputName, { flags: options.force ? 'w' : 'wx' })
-    );
+    try {
+      await pipeline(
+        fs.createReadStream(pkgPath, { start: selectedVideo.start, end: selectedVideo.end }),
+        fs.createWriteStream(outputName, { flags: options.force ? 'w' : 'wx' })
+      );
+    } catch (error) {
+      if (error.code === 'EEXIST') {
+        throw new Error(`Файл ${outputName} уже существует. Используйте другой --out или добавьте --force.`);
+      }
+      throw error;
+    }
     console.log(`Готово! Файл сохранён как ${outputName}`);
     return true;
   }
@@ -60,10 +67,17 @@ async function extractReadyVideo(assets, pkgPath, readlineSync, options) {
   const outputName = options.out || path.basename(selectedVideo.name);
   console.log(`Начинаю вырезать ${outputName}...`);
 
-  await pipeline(
-    fs.createReadStream(pkgPath, { start: selectedVideo.start, end: selectedVideo.end }),
-    fs.createWriteStream(outputName, { flags: options.force ? 'w' : 'wx' })
-  );
+  try {
+    await pipeline(
+      fs.createReadStream(pkgPath, { start: selectedVideo.start, end: selectedVideo.end }),
+      fs.createWriteStream(outputName, { flags: options.force ? 'w' : 'wx' })
+    );
+  } catch (error) {
+    if (error.code === 'EEXIST') {
+      throw new Error(`Файл ${outputName} уже существует. Используйте другой --out или добавьте --force.`);
+    }
+    throw error;
+  }
   console.log(`Готово! Файл успешно сохранен как ${outputName}`);
   return true;
 }
@@ -150,7 +164,8 @@ async function extractVideo(assets, pkgPath, readlineSync, options = {}) {
     resolution,
     assets.videos,
     options.render ? null : readlineSync,
-    options.out
+    options.out,
+    options.force
   );
 }
 
