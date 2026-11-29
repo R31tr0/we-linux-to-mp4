@@ -99,7 +99,7 @@ If recording starts with a black frame but the wallpaper appears later, try manu
 | `--resolution <name>` | Select `1920x1080` or `1280x720` |
 | `--codec <name>` | Select `default`, `nvidia`, or `amd` |
 | `--out <file.mp4>` | Set the output filename |
-
+| `--force` | forced overwriting |
 ```bash
 node index.js --input scene.pkg --skip-readme --render --duration 10 --fps 60 --backend xvfb --resolution 1920x1080 --codec default --out result.mp4
 node index.js --input scene.pkg --skip-readme --extract 1 --out video.mp4
