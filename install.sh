@@ -8,7 +8,9 @@ CYAN=$(tput setaf 6 2>/dev/null || echo "")
 GREEN=$(tput setaf 2 2>/dev/null || echo "")
 YELLOW=$(tput setaf 3 2>/dev/null || echo "")
 RESET=$(tput sgr0 2>/dev/null || echo "")
-
+# Переменные для установки движка
+ENGINE_REPO="${ENGINE_REPO:-https://github.com/Almamu/linux-wallpaperengine.git}"
+ENGINE_REF="${ENGINE_REF:-a0ddce5}"
 # Очищаем экран для красоты (по желанию, можно убрать)
 clear
 
@@ -58,6 +60,15 @@ echo "выполняется проверка зависимостей для о
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 ENGINE_BINARY="$SCRIPT_DIR/bin/linux-wallpaperengine"
+ENGINE_BUILD_REQUIRED=0
+if [ ! -x "$ENGINE_BINARY" ]; then
+    ENGINE_BUILD_REQUIRED=1
+elif [ -d "$SCRIPT_DIR/engine-build/source/.git" ]; then
+    ENGINE_SOURCE_HEAD="$(git -C "$SCRIPT_DIR/engine-build/source" rev-parse HEAD 2>/dev/null || true)"
+    if [ -n "$ENGINE_SOURCE_HEAD" ] && [[ "$ENGINE_SOURCE_HEAD" != "$ENGINE_REF"* ]]; then
+        ENGINE_BUILD_REQUIRED=1
+    fi
+fi
 
 missing_commands=()
 missing_libraries=()
@@ -236,13 +247,14 @@ if [ ${#missing_commands[@]} -eq 0 ] &&
    [ ${#missing_render[@]} -eq 0 ] &&
    [ -d "$SCRIPT_DIR/node_modules/readline-sync" ] &&
    [ ${#missing_libraries[@]} -eq 0 ] &&
-   [ -x "$ENGINE_BINARY" ]; then
+   [ -x "$ENGINE_BINARY" ] &&
+   [ "$ENGINE_BUILD_REQUIRED" -eq 0 ]; then
     echo "Все ключевые зависимости проекта установлены."
     print_codec_status
     exit 0
 fi
 
-if [ ! -x "$ENGINE_BINARY" ]; then
+if [ "$ENGINE_BUILD_REQUIRED" -eq 1 ]; then
     echo "Движок linux-wallpaperengine будет собран из исходников и установлен в bin/."
 fi
 
@@ -344,7 +356,7 @@ case "${response,,}" in
             npm --prefix "$SCRIPT_DIR" ci
         fi
 
-        if [ ! -x "$ENGINE_BINARY" ]; then
+        if [ "$ENGINE_BUILD_REQUIRED" -eq 1 ]; then
             for command_name in git cmake make; do
                 if ! command -v "$command_name" >/dev/null 2>&1; then
                     echo "Не найдена команда '$command_name'. Установите её и запустите установщик снова."
@@ -356,8 +368,21 @@ case "${response,,}" in
             mkdir -p "$BUILD_DIR"
             echo "Загружаем исходники linux-wallpaperengine..."
             git clone --recurse-submodules \
-                https://github.com/Almamu/linux-wallpaperengine.git \
+                "$ENGINE_REPO" \
                 "$BUILD_DIR/source"
+            git -C "$BUILD_DIR/source" fetch --tags origin
+            if ! git -C "$BUILD_DIR/source" cat-file -e "${ENGINE_REF}^{commit}" 2>/dev/null; then
+                echo "Коммит '$ENGINE_REF' не найден в репозитории $ENGINE_REPO."
+                exit 1
+            fi
+            git -C "$BUILD_DIR/source" checkout --detach "$ENGINE_REF"
+            git -C "$BUILD_DIR/source" submodule update --init --recursive
+            ENGINE_HEAD="$(git -C "$BUILD_DIR/source" rev-parse HEAD)"
+            if [[ "$ENGINE_HEAD" != "$ENGINE_REF"* ]]; then
+                echo "Не удалось переключиться на коммит '$ENGINE_REF'. Получен HEAD: $ENGINE_HEAD"
+                exit 1
+            fi
+            echo "Используется коммит linux-wallpaperengine: $ENGINE_HEAD"
             echo "Собираем linux-wallpaperengine..."
             cmake -S "$BUILD_DIR/source" -B "$BUILD_DIR/source/build" \
                 -DCMAKE_BUILD_TYPE=Release

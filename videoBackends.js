@@ -22,10 +22,8 @@ function createXvfbSession(ctx) {
   delete engineEnv.WAYLAND_DISPLAY;
 
   // Файл нужен, чтобы передать выбранный xvfb-run дисплей от движка к FFmpeg.
-  const displayFile = path.join(
-    os.tmpdir(),
-    `we-xvfb-display-${process.pid}-${Date.now()}`
-  );
+  const runDir = fs.mkdtempSync(path.join(os.tmpdir(), 'we-xvfb-'));   // создаётся с правами 0700
+  const displayFile = path.join(runDir, 'display');
   const engine = spawn('xvfb-run', [
     '-a',
     '-s', `-screen 0 ${sizeStr}x24`,
@@ -64,7 +62,7 @@ function createXvfbSession(ctx) {
       ], { stdio: ['ignore', 'inherit', 'inherit'] });
     },
     cleanup() {
-      fs.rmSync(displayFile, { force: true });
+      fs.rmSync(runDir, { recursive: true, force: true });
     }
   };
 }

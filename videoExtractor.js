@@ -30,7 +30,7 @@ async function extractReadyVideo(assets, pkgPath, readlineSync, options) {
     const outputName = options.out || path.basename(selectedVideo.name);
     await pipeline(
       fs.createReadStream(pkgPath, { start: selectedVideo.start, end: selectedVideo.end }),
-      fs.createWriteStream(outputName)
+      fs.createWriteStream(outputName, { flags: options.force ? 'w' : 'wx' })
     );
     console.log(`Готово! Файл сохранён как ${outputName}`);
     return true;
@@ -62,7 +62,7 @@ async function extractReadyVideo(assets, pkgPath, readlineSync, options) {
 
   await pipeline(
     fs.createReadStream(pkgPath, { start: selectedVideo.start, end: selectedVideo.end }),
-    fs.createWriteStream(outputName)
+    fs.createWriteStream(outputName, { flags: options.force ? 'w' : 'wx' })
   );
   console.log(`Готово! Файл успешно сохранен как ${outputName}`);
   return true;

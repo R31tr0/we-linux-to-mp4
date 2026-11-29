@@ -15,6 +15,7 @@ function printHelp() {
   --resolution <имя>       Разрешение: 1920x1080 или 1280x720
   --codec <имя>            Кодек: default, nvidia или amd
   --out <файл.mp4>         Имя выходного файла
+  --force                  Перезаписать существующий файл без подтверждения
   --help                   Показать эту справку
 
 Примеры:
@@ -40,7 +41,9 @@ function parseArgs(argv) {
     'backend',
     'resolution',
     'codec',
-    'out'
+    'out',
+    'force'
+    
   ]);
 
   for (let i = 0; i < argv.length; i++) {

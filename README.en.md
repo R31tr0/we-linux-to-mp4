@@ -128,6 +128,12 @@ AI was used to help modularize the project and work out Wayland and FFmpeg param
 
 The project uses [`linux-wallpaperengine`](https://github.com/Almamu/linux-wallpaperengine). The installer clones and builds that project and copies the resulting files into this project's `bin/` directory. The engine's license is determined by its own repository and is separate from this project's license.
 
+The installer builds the pinned commit `a0ddce5`. To build a different commit, pass environment variables:
+
+```bash
+ENGINE_REPO=https://github.com/Almamu/linux-wallpaperengine.git ENGINE_REF=<commit-sha> ./install.sh
+```
+
 ## License
 
 This project is distributed under the [MIT License](./LICENSE).
