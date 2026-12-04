@@ -10,7 +10,7 @@
     "node": ">=14.14.0"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "TEST_PKG_PATH=./test.pkg node --test tests.js"
   },
   "keywords": [],
   "author": "",
